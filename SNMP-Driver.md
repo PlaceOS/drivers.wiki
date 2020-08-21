@@ -7,7 +7,7 @@ end
 
 def my_request
   validate_session
-  send @session.get("1.3.6.1.2.1.1.4.0").to_ber, name: :my_request
+  send @session.prepare(@session.get("1.3.6.1.2.1.1.4.0")), name: :my_request
 end
 
 def validate_session
