@@ -29,7 +29,7 @@ def received(data, task)
   case task.try &.name
   when "my_request"
     # process my_request response
-    response_data = response.get_string
+    response_data = response.value.get_string
     task.try &.success(response_data)
   else
     # nothing to process
