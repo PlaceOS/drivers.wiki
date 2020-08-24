@@ -7,13 +7,7 @@ end
 
 def my_request
   validate_session
-  send @session.prepare(@session.get("1.3.6.1.2.1.1.4.0")), name: :my_request
-end
-
-def validate_session
-  if @session.must_revalidate?
-    send(@session.engine_validation_probe.to_ber, name: :validation).get
-  end
+  do_send @session.get("1.3.6.1.2.1.1.4.0"), name: :my_request
 end
 
 def received(data, task)
@@ -34,6 +28,17 @@ def received(data, task)
   else
     # nothing to process
     task.try &.success
+  end
+end
+
+protected def do_send(message, **options)
+  queue(**options) do |task|
+    if @session.must_revalidate?
+      send(@session.engine_validation_probe.to_ber, name: :validation, priority: 999)
+      task.retry("engine validation required")
+    else
+      transport.send(@session.prepare(message))
+    end
   end
 end
 
